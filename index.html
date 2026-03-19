@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6366F1">
+<meta name="description" content="Dashboard executivo — Pipeline L2- & L3+">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236366F1'/%3E%3Ctext x='50' y='62' font-size='40' font-weight='bold' text-anchor='middle' fill='white' font-family='sans-serif'%3EBI%3C/text%3E%3C/svg%3E">
+<title>Pipeline Executive Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0B0E14;
+  --bg2: #111620;
+  --bg3: #181E2A;
+  --bg4: #1F2737;
+  --text: #E8EAF0;
+  --text2: #8B92A5;
+  --text3: #565E73;
+  --accent: #6366F1;
+  --accent2: #818CF8;
+  --accent-glow: rgba(99,102,241,.15);
+  --critico: #EF4444;
+  --critico-bg: rgba(239,68,68,.12);
+  --atencao: #F59E0B;
+  --atencao-bg: rgba(245,158,11,.12);
+  --em-linha: #10B981;
+  --em-linha-bg: rgba(16,185,129,.12);
+  --blue: #3B82F6;
+  --blue-bg: rgba(59,130,246,.12);
+  --coral: #F97316;
+  --coral-bg: rgba(249,115,22,.12);
+  --pink: #EC4899;
+  --pink-bg: rgba(236,72,153,.12);
+  --teal: #14B8A6;
+  --teal-bg: rgba(20,184,166,.12);
+  --border: rgba(255,255,255,.06);
+  --border2: rgba(255,255,255,.1);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.grain {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+}
+
+.app { max-width:1440px; margin:0 auto; padding:24px 32px 60px; }
+
+header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+}
+.logo-area { display:flex; align-items:center; gap:14px; }
+.logo-mark {
+  width:44px; height:44px; border-radius:12px;
+  background: linear-gradient(135deg, var(--accent), #A78BFA);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Mono',monospace; font-weight:700; font-size:18px; color:#fff;
+}
+h1 { font-size:22px; font-weight:600; letter-spacing:-.3px; line-height:1.2; }
+h1 span { color: var(--text2); font-weight:400; font-size:14px; display:block; margin-top:2px; }
+
+.tab-bar {
+  display: flex; gap:4px; background: var(--bg2); border-radius:12px; padding:4px;
+  border: 1px solid var(--border);
+}
+.tab {
+  padding: 10px 22px; border-radius:10px; font-size:13px; font-weight:500;
+  cursor:pointer; transition: all .2s; color: var(--text2); position: relative;
+  user-select:none;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--accent); color:#fff; box-shadow: 0 2px 12px rgba(99,102,241,.35); }
+
+.section-title {
+  font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+  color: var(--text3); margin:28px 0 14px; display:flex; align-items:center; gap:8px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+
+.kpi-card {
+  background: var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:18px 20px; position:relative; overflow:hidden; transition: all .25s;
+}
+.kpi-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.kpi-card .label { font-size:11px; font-weight:500; letter-spacing:.5px; text-transform:uppercase; color:var(--text2); margin-bottom:8px; }
+.kpi-card .value { font-family:'Space Mono',monospace; font-size:28px; font-weight:700; line-height:1; }
+.kpi-card .sub { font-size:12px; color:var(--text3); margin-top:6px; }
+.kpi-card .accent-line { position:absolute; top:0; left:0; right:0; height:2px; }
+
+.chart-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.chart-row.full { grid-template-columns:1fr; }
+.chart-row.triple { grid-template-columns:1fr 1fr 1fr; }
+
+.chart-card {
+  background: var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px; position:relative;
+}
+.chart-card h3 {
+  font-size:13px; font-weight:600; color:var(--text); margin-bottom:4px;
+}
+.chart-card .chart-sub { font-size:11px; color:var(--text3); margin-bottom:16px; }
+
+.table-wrap { overflow-x:auto; margin-top:14px; }
+table {
+  width:100%; border-collapse:collapse; font-size:12px;
+  background: var(--bg2); border-radius:var(--radius); overflow:hidden;
+  border: 1px solid var(--border);
+}
+thead th {
+  padding:12px 14px; text-align:left; font-weight:600; font-size:10px;
+  letter-spacing:.8px; text-transform:uppercase; color:var(--text3);
+  background:var(--bg3); border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody td {
+  padding:11px 14px; border-bottom:1px solid var(--border);
+  color: var(--text); white-space:nowrap;
+}
+tbody tr:hover { background: var(--bg3); }
+tbody tr:last-child td { border-bottom:none; }
+
+.badge {
+  display:inline-flex; align-items:center; gap:5px; padding:3px 10px;
+  border-radius:20px; font-size:11px; font-weight:600;
+}
+.badge::before { content:''; width:6px; height:6px; border-radius:50%; }
+.badge.critico { background:var(--critico-bg); color:var(--critico); }
+.badge.critico::before { background:var(--critico); }
+.badge.atencao { background:var(--atencao-bg); color:var(--atencao); }
+.badge.atencao::before { background:var(--atencao); }
+.badge.em-linha { background:var(--em-linha-bg); color:var(--em-linha); }
+.badge.em-linha::before { background:var(--em-linha); }
+
+.stage-pill {
+  display:inline-flex; padding:3px 10px; border-radius:20px;
+  font-size:11px; font-weight:600;
+}
+.stage-pill.l1 { background:var(--blue-bg); color:var(--blue); }
+.stage-pill.l2 { background:var(--coral-bg); color:var(--coral); }
+.stage-pill.l3 { background:var(--pink-bg); color:var(--pink); }
+.stage-pill.l4 { background:var(--teal-bg); color:var(--teal); }
+
+.bar-inline {
+  display:flex; align-items:center; gap:8px;
+}
+.bar-track {
+  flex:1; height:6px; background:var(--bg4); border-radius:3px; overflow:hidden; min-width:60px;
+}
+.bar-fill { height:100%; border-radius:3px; transition: width .6s ease; }
+
+.filter-bar {
+  display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
+}
+.filter-btn {
+  padding:7px 16px; border-radius:8px; font-size:12px; font-weight:500;
+  cursor:pointer; transition:all .2s; color:var(--text2);
+  background:var(--bg3); border:1px solid var(--border);
+  user-select:none;
+}
+.filter-btn:hover { border-color:var(--border2); color:var(--text); }
+.filter-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+.hidden { display:none !important; }
+
+.fade-in { animation: fadeIn .4s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px; }
+
+.summary-card {
+  background: var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px; display:flex; flex-direction:column; gap:12px;
+}
+.summary-card h4 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.summary-card .metric-row { display:flex; justify-content:space-between; align-items:center; font-size:12px; }
+.summary-card .metric-row .mlabel { color:var(--text2); }
+.summary-card .metric-row .mvalue { font-family:'Space Mono',monospace; font-weight:600; }
+
+.donut-container { display:flex; align-items:center; justify-content:center; gap:24px; }
+.donut-legend { display:flex; flex-direction:column; gap:6px; }
+.donut-legend-item { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text2); }
+.donut-legend-item .dot { width:8px; height:8px; border-radius:50%; }
+
+.heatmap-grid {
+  display:grid; gap:3px; margin-top:8px;
+}
+.heat-cell {
+  border-radius:4px; display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:600; min-height:36px; transition: all .2s;
+}
+.heat-cell:hover { transform:scale(1.05); z-index:2; }
+
+@media(max-width:900px) {
+  .chart-row, .chart-row.triple { grid-template-columns:1fr; }
+  .app { padding:16px; }
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="app">
+
+<header>
+  <div class="logo-area">
+    <div class="logo-mark">BI</div>
+    <h1>Pipeline Executive Dashboard<span>Visão consolidada — Iniciativas L2- & L3+</span></h1>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchView('l2')">L2- LeadTime</div>
+    <div class="tab" onclick="switchView('l3')">L3+ Atingimento</div>
+    <div class="tab" onclick="switchView('exec')">Visão Executiva</div>
+  </div>
+</header>
+
+<!-- ========== L2- VIEW ========== -->
+<div id="view-l2" class="view-panel fade-in">
+  <div class="section-title">KPIs — LeadTime L0→L3</div>
+  <div class="kpi-grid" id="kpi-l2"></div>
+
+  <div class="section-title">Filtrar por Supex</div>
+  <div class="filter-bar" id="filter-supex-l2"></div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>LeadTime por Dono</h3>
+      <div class="chart-sub">Semanas — Lead time L0→L3</div>
+      <div style="position:relative;height:260px;"><canvas id="chart-lt-dono"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Distribuição de status</h3>
+      <div class="chart-sub">Iniciativas L2- por status</div>
+      <div style="position:relative;height:260px;display:flex;align-items:center;justify-content:center;">
+        <div style="width:200px;height:200px;position:relative;"><canvas id="chart-lt-status"></canvas></div>
+      </div>
+      <div class="donut-legend" id="legend-lt-status" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="chart-row full">
+    <div class="chart-card">
+      <h3>LeadTime vs Semanas no estado atual — por Supex</h3>
+      <div class="chart-sub">Bubble chart — tamanho = benefícios recorrentes</div>
+      <div style="position:relative;height:300px;"><canvas id="chart-lt-bubble"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">Detalhamento — Iniciativas L2-</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Supex</th><th>#</th><th>Dono</th><th>Estágio</th>
+          <th>Status</th><th>Lead Time (sem)</th><th>Sem. Estado Atual</th>
+          <th>Benefícios Recorr.</th><th>Complexidade</th>
+        </tr>
+      </thead>
+      <tbody id="table-l2"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== L3+ VIEW ========== -->
+<div id="view-l3" class="view-panel hidden">
+  <div class="section-title">KPIs — Atingimento & LAIR</div>
+  <div class="kpi-grid" id="kpi-l3"></div>
+
+  <div class="section-title">Filtrar por Supex</div>
+  <div class="filter-bar" id="filter-supex-l3"></div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>Atingimento (%) por Dono</h3>
+      <div class="chart-sub">Meta vs realizado — percentual</div>
+      <div style="position:relative;height:260px;"><canvas id="chart-ating-dono"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Delta LAIR (R$) por Dono</h3>
+      <div class="chart-sub">Forecast - Plan — valores em R$</div>
+      <div style="position:relative;height:260px;"><canvas id="chart-delta-dono"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-row full">
+    <div class="chart-card">
+      <h3>Plan vs Estimate vs LAIR Forecast — por Supex</h3>
+      <div class="chart-sub">Análise comparativa de planejamento</div>
+      <div style="position:relative;height:280px;"><canvas id="chart-plan-est"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">Detalhamento — Iniciativas L3+</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Supex</th><th>#</th><th>Dono</th><th>Estágio</th>
+          <th>Status</th><th>Plan</th><th>Estimate</th><th>LAIR Forecast</th>
+          <th>Delta LAIR</th><th>Atingimento</th>
+        </tr>
+      </thead>
+      <tbody id="table-l3"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== EXEC VIEW ========== -->
+<div id="view-exec" class="view-panel hidden">
+  <div class="section-title">Visão Executiva Consolidada</div>
+  <div class="kpi-grid" id="kpi-exec"></div>
+
+  <div class="section-title">Análise por Supex</div>
+  <div class="summary-grid" id="supex-cards"></div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>Heatmap — Status por Supex</h3>
+      <div class="chart-sub">Todas as iniciativas</div>
+      <div id="heatmap-container"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Complexidade vs Benefício</h3>
+      <div class="chart-sub">Matriz de priorização — todas as iniciativas</div>
+      <div style="position:relative;height:280px;"><canvas id="chart-matrix"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-row full">
+    <div class="chart-card">
+      <h3>Distribuição por Estágio (L1→L4)</h3>
+      <div class="chart-sub">Funil de maturidade das iniciativas</div>
+      <div style="position:relative;height:260px;"><canvas id="chart-funnel"></canvas></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const DATA = [
+  {supex:"Corporate",frente:"Grandes Contas",num:1,dono:"A",estagio:"L1",tipo:"L2-",status_l2:"Crítico",status_l3:"Crítico",lt:10,sem_atual:10,benef_rec:10,benef_nrec:0,mva:0,plan:10,estimate:0,forecast:0,delta:0,ating:0,beneficio:3,complex:1},
+  {supex:"Empresas",frente:"Grandes Contas",num:2,dono:"B",estagio:"L2",tipo:"L2-",status_l2:"Atenção",status_l3:"Atenção",lt:9,sem_atual:9,benef_rec:15,benef_nrec:0,mva:0,plan:15,estimate:0,forecast:0,delta:0,ating:0,beneficio:1,complex:3},
+  {supex:"Gerência de Parcerias",frente:"Grandes Contas",num:3,dono:"C",estagio:"L3",tipo:"L3+",status_l2:"Crítico",status_l3:"Crítico",lt:15,sem_atual:15,benef_rec:4,benef_nrec:0,mva:1,plan:4,estimate:3,forecast:5,delta:-2,ating:0.6,beneficio:2,complex:2},
+  {supex:"Novos Mercados",frente:"Grandes Contas",num:4,dono:"D",estagio:"L4",tipo:"L3+",status_l2:"Em linha com o plano",status_l3:"Em linha com o plano",lt:3,sem_atual:3,benef_rec:1,benef_nrec:0,mva:1,plan:1,estimate:2,forecast:5,delta:-3,ating:0.4,beneficio:3,complex:3},
+  {supex:"Produto",frente:"Produto",num:6,dono:"E",estagio:"L1",tipo:"L2-",status_l2:"Em linha com o plano",status_l3:"Em linha com o plano",lt:3,sem_atual:3,benef_rec:0.2,benef_nrec:0,mva:0,plan:0.2,estimate:0,forecast:0,delta:0,ating:0,beneficio:2,complex:1},
+  {supex:"Corporate",frente:"Grandes Contas",num:7,dono:"F",estagio:"L1",tipo:"L2-",status_l2:"Crítico",status_l3:"Crítico",lt:10,sem_atual:10,benef_rec:10,benef_nrec:0,mva:0,plan:10,estimate:0,forecast:0,delta:0,ating:0,beneficio:3,complex:1},
+  {supex:"Empresas",frente:"Grandes Contas",num:8,dono:"G",estagio:"L2",tipo:"L2-",status_l2:"Atenção",status_l3:"Atenção",lt:9,sem_atual:9,benef_rec:15,benef_nrec:0,mva:0,plan:15,estimate:0,forecast:0,delta:0,ating:0,beneficio:1,complex:3},
+  {supex:"Gerência de Parcerias",frente:"Grandes Contas",num:9,dono:"H",estagio:"L3",tipo:"L3+",status_l2:"Crítico",status_l3:"Crítico",lt:15,sem_atual:15,benef_rec:4,benef_nrec:0,mva:1,plan:4,estimate:3,forecast:5,delta:-2,ating:0.6,beneficio:2,complex:2},
+  {supex:"Novos Mercados",frente:"Grandes Contas",num:10,dono:"I",estagio:"L4",tipo:"L3+",status_l2:"Em linha com o plano",status_l3:"Em linha com o plano",lt:3,sem_atual:3,benef_rec:1,benef_nrec:0,mva:1,plan:1,estimate:2,forecast:5,delta:-3,ating:0.4,beneficio:3,complex:3},
+  {supex:"Produto",frente:"Produto",num:11,dono:"J",estagio:"L1",tipo:"L2-",status_l2:"Em linha com o plano",status_l3:"Em linha com o plano",lt:3,sem_atual:3,benef_rec:0.2,benef_nrec:0,mva:0,plan:0.2,estimate:0,forecast:0,delta:0,ating:0,beneficio:2,complex:1},
+  {supex:"Corporate",frente:"Grandes Contas",num:12,dono:"K",estagio:"L1",tipo:"L2-",status_l2:"Crítico",status_l3:"Crítico",lt:10,sem_atual:10,benef_rec:10,benef_nrec:0,mva:0,plan:10,estimate:0,forecast:0,delta:0,ating:0,beneficio:3,complex:1},
+  {supex:"Empresas",frente:"Grandes Contas",num:13,dono:"L",estagio:"L2",tipo:"L2-",status_l2:"Atenção",status_l3:"Atenção",lt:9,sem_atual:9,benef_rec:15,benef_nrec:0,mva:0,plan:15,estimate:0,forecast:0,delta:0,ating:0,beneficio:1,complex:3},
+  {supex:"Gerência de Parcerias",frente:"Grandes Contas",num:14,dono:"M",estagio:"L3",tipo:"L3+",status_l2:"Crítico",status_l3:"Crítico",lt:15,sem_atual:15,benef_rec:4,benef_nrec:0,mva:1,plan:4,estimate:3,forecast:5,delta:-2,ating:0.6,beneficio:2,complex:2},
+  {supex:"Novos Mercados",frente:"Grandes Contas",num:15,dono:"N",estagio:"L4",tipo:"L3+",status_l2:"Em linha com o plano",status_l3:"Em linha com o plano",lt:3,sem_atual:3,benef_rec:1,benef_nrec:0,mva:1,plan:1,estimate:2,forecast:5,delta:-3,ating:0.4,beneficio:3,complex:3},
+  {supex:"Produto",frente:"Produto",num:16,dono:"O",estagio:"L1",tipo:"L2-",status_l2:"Em linha com o plano",status_l3:"Em linha com o plano",lt:3,sem_atual:3,benef_rec:0.2,benef_nrec:0,mva:0,plan:0.2,estimate:0,forecast:0,delta:0,ating:0,beneficio:2,complex:1}
+];
+
+const L2 = DATA.filter(d=>d.tipo==='L2-');
+const L3 = DATA.filter(d=>d.tipo==='L3+');
+
+const statusColor = s => s==='Crítico'?'critico':s==='Atenção'?'atencao':'em-linha';
+const stageClass = s => s.toLowerCase();
+const charts = {};
+
+let filterL2 = 'Todos';
+let filterL3 = 'Todos';
+
+function switchView(v) {
+  document.querySelectorAll('.view-panel').forEach(p=>p.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const idx = {l2:0,l3:1,exec:2}[v];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  const panel = document.getElementById('view-'+v);
+  panel.classList.remove('hidden');
+  panel.classList.remove('fade-in');
+  void panel.offsetWidth;
+  panel.classList.add('fade-in');
+  if(v==='exec') renderExec();
+}
+
+// ===== L2- RENDER =====
+function renderL2() {
+  const filtered = filterL2==='Todos'?L2:L2.filter(d=>d.supex===filterL2);
+  const avgLT = filtered.reduce((a,d)=>a+d.lt,0)/filtered.length;
+  const maxLT = Math.max(...filtered.map(d=>d.lt));
+  const criticos = filtered.filter(d=>d.status_l2==='Crítico').length;
+  const avgSem = filtered.reduce((a,d)=>a+d.sem_atual,0)/filtered.length;
+
+  document.getElementById('kpi-l2').innerHTML = `
+    <div class="kpi-card"><div class="accent-line" style="background:var(--accent)"></div><div class="label">Iniciativas L2-</div><div class="value">${filtered.length}</div><div class="sub">Total no pipeline</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--atencao)"></div><div class="label">Média LeadTime</div><div class="value">${avgLT.toFixed(1)}<span style="font-size:14px;color:var(--text2)"> sem</span></div><div class="sub">L0 → L3</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--critico)"></div><div class="label">Máx LeadTime</div><div class="value">${maxLT}<span style="font-size:14px;color:var(--text2)"> sem</span></div><div class="sub">Pior caso</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--critico)"></div><div class="label">Críticos</div><div class="value" style="color:var(--critico)">${criticos}</div><div class="sub">${((criticos/filtered.length)*100).toFixed(0)}% do total</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--blue)"></div><div class="label">Média sem. no estado</div><div class="value">${avgSem.toFixed(1)}<span style="font-size:14px;color:var(--text2)"> sem</span></div><div class="sub">Tempo de permanência</div></div>
+  `;
+
+  // Filters
+  const supexes = [...new Set(L2.map(d=>d.supex))];
+  document.getElementById('filter-supex-l2').innerHTML = ['Todos',...supexes].map(s=>
+    `<div class="filter-btn ${filterL2===s?'active':''}" onclick="filterL2='${s}';renderL2();">${s}</div>`
+  ).join('');
+
+  // Bar chart - LT por Dono
+  const ctx1 = document.getElementById('chart-lt-dono').getContext('2d');
+  if(charts.ltDono) charts.ltDono.destroy();
+  charts.ltDono = new Chart(ctx1, {
+    type:'bar',
+    data:{
+      labels: filtered.map(d=>d.dono),
+      datasets:[
+        {label:'Lead Time',data:filtered.map(d=>d.lt),backgroundColor:filtered.map(d=>d.status_l2==='Crítico'?'#EF4444':d.status_l2==='Atenção'?'#F59E0B':'#10B981'),borderRadius:6,barPercentage:.6},
+        {label:'Sem. Estado Atual',data:filtered.map(d=>d.sem_atual),backgroundColor:'rgba(99,102,241,.3)',borderRadius:6,barPercentage:.6}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+      x:{grid:{display:false},ticks:{color:'#565E73',font:{size:11}}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',font:{size:11}},title:{display:true,text:'Semanas',color:'#565E73',font:{size:11}}}
+    }}
+  });
+
+  // Donut - Status
+  const statusCounts = {Crítico:0,Atenção:0,'Em linha com o plano':0};
+  filtered.forEach(d=>statusCounts[d.status_l2]++);
+  const ctx2 = document.getElementById('chart-lt-status').getContext('2d');
+  if(charts.ltStatus) charts.ltStatus.destroy();
+  charts.ltStatus = new Chart(ctx2, {
+    type:'doughnut',
+    data:{
+      labels:Object.keys(statusCounts),
+      datasets:[{data:Object.values(statusCounts),backgroundColor:['#EF4444','#F59E0B','#10B981'],borderWidth:0,cutout:'70%'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+  });
+  document.getElementById('legend-lt-status').innerHTML = Object.entries(statusCounts).map(([k,v])=>
+    `<div class="donut-legend-item"><div class="dot" style="background:${k==='Crítico'?'#EF4444':k==='Atenção'?'#F59E0B':'#10B981'}"></div>${k}: <strong>${v}</strong></div>`
+  ).join('');
+
+  // Bubble chart
+  const supexColors = {Corporate:'#6366F1',Empresas:'#F59E0B','Gerência de Parcerias':'#EC4899','Novos Mercados':'#14B8A6',Produto:'#3B82F6'};
+  const ctx3 = document.getElementById('chart-lt-bubble').getContext('2d');
+  if(charts.ltBubble) charts.ltBubble.destroy();
+  charts.ltBubble = new Chart(ctx3, {
+    type:'bubble',
+    data:{
+      datasets: [...new Set(filtered.map(d=>d.supex))].map(s=>({
+        label:s,
+        data:filtered.filter(d=>d.supex===s).map(d=>({x:d.lt,y:d.sem_atual,r:Math.max(d.benef_rec*1.5,4)})),
+        backgroundColor: supexColors[s]+'99',
+        borderColor: supexColors[s],
+        borderWidth:1.5
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8B92A5',boxWidth:12,padding:16,font:{size:11}}}},scales:{
+      x:{title:{display:true,text:'Lead Time (semanas)',color:'#565E73',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73'},min:0,max:18},
+      y:{title:{display:true,text:'Semanas no estado atual',color:'#565E73',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73'},min:0,max:18}
+    }}
+  });
+
+  // Table
+  document.getElementById('table-l2').innerHTML = filtered.map(d=>`
+    <tr>
+      <td>${d.supex}</td><td style="font-family:'Space Mono',monospace;color:var(--accent)">#${d.num}</td>
+      <td><strong>${d.dono}</strong></td><td><span class="stage-pill ${stageClass(d.estagio)}">${d.estagio}</span></td>
+      <td><span class="badge ${statusColor(d.status_l2)}">${d.status_l2}</span></td>
+      <td><div class="bar-inline"><span style="font-family:'Space Mono',monospace;min-width:28px">${d.lt}</span><div class="bar-track"><div class="bar-fill" style="width:${(d.lt/15)*100}%;background:${d.status_l2==='Crítico'?'var(--critico)':d.status_l2==='Atenção'?'var(--atencao)':'var(--em-linha)'}"></div></div></div></td>
+      <td style="font-family:'Space Mono',monospace">${d.sem_atual}</td>
+      <td style="font-family:'Space Mono',monospace">${d.benef_rec}</td>
+      <td>${'●'.repeat(d.complex)}${'○'.repeat(3-d.complex)}</td>
+    </tr>`).join('');
+}
+
+// ===== L3+ RENDER =====
+function renderL3() {
+  const filtered = filterL3==='Todos'?L3:L3.filter(d=>d.supex===filterL3);
+  const avgAting = filtered.reduce((a,d)=>a+d.ating,0)/filtered.length;
+  const totalDelta = filtered.reduce((a,d)=>a+d.delta,0);
+  const totalPlan = filtered.reduce((a,d)=>a+d.plan,0);
+  const totalForecast = filtered.reduce((a,d)=>a+d.forecast,0);
+  const criticos = filtered.filter(d=>d.status_l3==='Crítico').length;
+
+  document.getElementById('kpi-l3').innerHTML = `
+    <div class="kpi-card"><div class="accent-line" style="background:var(--accent)"></div><div class="label">Iniciativas L3+</div><div class="value">${filtered.length}</div><div class="sub">Total no pipeline</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:${avgAting>=0.7?'var(--em-linha)':avgAting>=0.5?'var(--atencao)':'var(--critico)'}"></div><div class="label">Atingimento Médio</div><div class="value" style="color:${avgAting>=0.7?'var(--em-linha)':avgAting>=0.5?'var(--atencao)':'var(--critico)'}">${(avgAting*100).toFixed(0)}%</div><div class="sub">Meta de atingimento</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--critico)"></div><div class="label">Delta LAIR Total</div><div class="value" style="color:var(--critico)">R$ ${totalDelta}</div><div class="sub">Desvio acumulado</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--blue)"></div><div class="label">LAIR Forecast Total</div><div class="value">R$ ${totalForecast}</div><div class="sub">vs Plan R$ ${totalPlan}</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--critico)"></div><div class="label">Críticos</div><div class="value" style="color:var(--critico)">${criticos}</div><div class="sub">${((criticos/filtered.length)*100).toFixed(0)}% do total</div></div>
+  `;
+
+  const supexes = [...new Set(L3.map(d=>d.supex))];
+  document.getElementById('filter-supex-l3').innerHTML = ['Todos',...supexes].map(s=>
+    `<div class="filter-btn ${filterL3===s?'active':''}" onclick="filterL3='${s}';renderL3();">${s}</div>`
+  ).join('');
+
+  // Atingimento bar
+  const ctx1 = document.getElementById('chart-ating-dono').getContext('2d');
+  if(charts.atingDono) charts.atingDono.destroy();
+  charts.atingDono = new Chart(ctx1, {
+    type:'bar',
+    data:{
+      labels:filtered.map(d=>d.dono),
+      datasets:[{label:'Atingimento (%)',data:filtered.map(d=>d.ating*100),backgroundColor:filtered.map(d=>d.ating>=0.7?'#10B981':d.ating>=0.5?'#F59E0B':'#EF4444'),borderRadius:6,barPercentage:.5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{
+      x:{min:0,max:100,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',callback:v=>v+'%',font:{size:11}}},
+      y:{grid:{display:false},ticks:{color:'#8B92A5',font:{size:12,weight:600}}}
+    }}
+  });
+
+  // Delta LAIR bar
+  const ctx2 = document.getElementById('chart-delta-dono').getContext('2d');
+  if(charts.deltaDono) charts.deltaDono.destroy();
+  charts.deltaDono = new Chart(ctx2, {
+    type:'bar',
+    data:{
+      labels:filtered.map(d=>d.dono),
+      datasets:[{label:'Delta LAIR (R$)',data:filtered.map(d=>d.delta),backgroundColor:filtered.map(d=>d.delta<0?'#EF4444':'#10B981'),borderRadius:6,barPercentage:.5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+      x:{grid:{display:false},ticks:{color:'#565E73',font:{size:11}}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',font:{size:11},callback:v=>'R$ '+v}}
+    }}
+  });
+
+  // Plan vs Estimate vs Forecast
+  const supexGrouped = {};
+  filtered.forEach(d=>{
+    if(!supexGrouped[d.supex]) supexGrouped[d.supex]={plan:0,est:0,fc:0};
+    supexGrouped[d.supex].plan+=d.plan;
+    supexGrouped[d.supex].est+=d.estimate;
+    supexGrouped[d.supex].fc+=d.forecast;
+  });
+  const ctx3 = document.getElementById('chart-plan-est').getContext('2d');
+  if(charts.planEst) charts.planEst.destroy();
+  charts.planEst = new Chart(ctx3, {
+    type:'bar',
+    data:{
+      labels:Object.keys(supexGrouped),
+      datasets:[
+        {label:'Plan',data:Object.values(supexGrouped).map(v=>v.plan),backgroundColor:'#6366F1',borderRadius:6,barPercentage:.7},
+        {label:'Estimate',data:Object.values(supexGrouped).map(v=>v.est),backgroundColor:'#F59E0B',borderRadius:6,barPercentage:.7},
+        {label:'LAIR Forecast',data:Object.values(supexGrouped).map(v=>v.fc),backgroundColor:'#10B981',borderRadius:6,barPercentage:.7}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8B92A5',boxWidth:12,padding:16,font:{size:11}}}},scales:{
+      x:{grid:{display:false},ticks:{color:'#565E73',font:{size:11}}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',font:{size:11},callback:v=>'R$ '+v}}
+    }}
+  });
+
+  // Table L3+
+  document.getElementById('table-l3').innerHTML = filtered.map(d=>`
+    <tr>
+      <td>${d.supex}</td><td style="font-family:'Space Mono',monospace;color:var(--accent)">#${d.num}</td>
+      <td><strong>${d.dono}</strong></td><td><span class="stage-pill ${stageClass(d.estagio)}">${d.estagio}</span></td>
+      <td><span class="badge ${statusColor(d.status_l3)}">${d.status_l3}</span></td>
+      <td style="font-family:'Space Mono',monospace">R$ ${d.plan}</td>
+      <td style="font-family:'Space Mono',monospace">R$ ${d.estimate}</td>
+      <td style="font-family:'Space Mono',monospace">R$ ${d.forecast}</td>
+      <td style="font-family:'Space Mono',monospace;color:${d.delta<0?'var(--critico)':'var(--em-linha)'}">R$ ${d.delta}</td>
+      <td><div class="bar-inline"><span style="font-family:'Space Mono',monospace;min-width:36px;color:${d.ating>=0.7?'var(--em-linha)':d.ating>=0.5?'var(--atencao)':'var(--critico)'}">${(d.ating*100).toFixed(0)}%</span><div class="bar-track"><div class="bar-fill" style="width:${d.ating*100}%;background:${d.ating>=0.7?'var(--em-linha)':d.ating>=0.5?'var(--atencao)':'var(--critico)'}"></div></div></div></td>
+    </tr>`).join('');
+}
+
+// ===== EXEC VIEW =====
+function renderExec() {
+  const total = DATA.length;
+  const totalCritico = DATA.filter(d=>(d.tipo==='L2-'?d.status_l2:d.status_l3)==='Crítico').length;
+  const avgLT = L2.reduce((a,d)=>a+d.lt,0)/L2.length;
+  const avgAting = L3.reduce((a,d)=>a+d.ating,0)/L3.length;
+  const totalDelta = L3.reduce((a,d)=>a+d.delta,0);
+
+  document.getElementById('kpi-exec').innerHTML = `
+    <div class="kpi-card"><div class="accent-line" style="background:var(--accent)"></div><div class="label">Total Iniciativas</div><div class="value">${total}</div><div class="sub">L2-: ${L2.length} | L3+: ${L3.length}</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--critico)"></div><div class="label">Iniciativas Críticas</div><div class="value" style="color:var(--critico)">${totalCritico}</div><div class="sub">${((totalCritico/total)*100).toFixed(0)}% do total</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--atencao)"></div><div class="label">Média LeadTime L2-</div><div class="value">${avgLT.toFixed(1)}<span style="font-size:14px;color:var(--text2)"> sem</span></div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:${avgAting>=0.7?'var(--em-linha)':'var(--atencao)'}"></div><div class="label">Atingimento Médio L3+</div><div class="value">${(avgAting*100).toFixed(0)}%</div></div>
+    <div class="kpi-card"><div class="accent-line" style="background:var(--critico)"></div><div class="label">Delta LAIR Total</div><div class="value" style="color:var(--critico)">R$ ${totalDelta}</div></div>
+  `;
+
+  // Supex cards
+  const supexes = [...new Set(DATA.map(d=>d.supex))];
+  const supexColors = {Corporate:'var(--accent)',Empresas:'var(--atencao)','Gerência de Parcerias':'var(--pink)','Novos Mercados':'var(--teal)',Produto:'var(--blue)'};
+  
+  document.getElementById('supex-cards').innerHTML = supexes.map(s=>{
+    const items = DATA.filter(d=>d.supex===s);
+    const l2items = items.filter(d=>d.tipo==='L2-');
+    const l3items = items.filter(d=>d.tipo==='L3+');
+    const avgLT = l2items.length?l2items.reduce((a,d)=>a+d.lt,0)/l2items.length:'-';
+    const avgAting = l3items.length?(l3items.reduce((a,d)=>a+d.ating,0)/l3items.length*100).toFixed(0)+'%':'-';
+    const delta = l3items.reduce((a,d)=>a+d.delta,0);
+    const criticos = items.filter(d=>(d.tipo==='L2-'?d.status_l2:d.status_l3)==='Crítico').length;
+    return `
+    <div class="summary-card">
+      <h4><span style="width:10px;height:10px;border-radius:50%;background:${supexColors[s]};display:inline-block"></span>${s}</h4>
+      <div class="metric-row"><span class="mlabel">Iniciativas</span><span class="mvalue">${items.length} <span style="color:var(--text3);font-size:10px">L2-:${l2items.length} L3+:${l3items.length}</span></span></div>
+      <div class="metric-row"><span class="mlabel">Média LeadTime (L2-)</span><span class="mvalue">${typeof avgLT==='number'?avgLT.toFixed(1)+' sem':avgLT}</span></div>
+      <div class="metric-row"><span class="mlabel">Atingimento Médio (L3+)</span><span class="mvalue" style="color:${avgAting!=='-'&&parseFloat(avgAting)<70?'var(--critico)':'var(--em-linha)'}">${avgAting}</span></div>
+      <div class="metric-row"><span class="mlabel">Delta LAIR</span><span class="mvalue" style="color:${delta<0?'var(--critico)':'var(--em-linha)'}">R$ ${delta}</span></div>
+      <div class="metric-row"><span class="mlabel">Críticos</span><span class="mvalue" style="color:${criticos>0?'var(--critico)':'var(--em-linha)'}">${criticos}</span></div>
+    </div>`;
+  }).join('');
+
+  // Heatmap
+  const statuses = ['Crítico','Atenção','Em linha com o plano'];
+  const heatData = supexes.map(s=>statuses.map(st=>DATA.filter(d=>d.supex===s&&(d.tipo==='L2-'?d.status_l2:d.status_l3)===st).length));
+  const heatColors = ['#EF4444','#F59E0B','#10B981'];
+  let heatHTML = `<div style="display:grid;grid-template-columns:160px repeat(3,1fr);gap:3px;font-size:11px;">`;
+  heatHTML += `<div></div>`;
+  statuses.forEach((st,i)=>heatHTML+=`<div style="text-align:center;color:${heatColors[i]};padding:6px;font-weight:600">${st}</div>`);
+  supexes.forEach((s,si)=>{
+    heatHTML += `<div style="padding:8px;color:var(--text2);display:flex;align-items:center">${s}</div>`;
+    heatData[si].forEach((v,vi)=>{
+      const opacity = v===0?0:Math.max(.2,v/3);
+      heatHTML += `<div class="heat-cell" style="background:${heatColors[vi]}${Math.round(opacity*255).toString(16).padStart(2,'0')};color:${v>0?'#fff':'var(--text3)'}">${v}</div>`;
+    });
+  });
+  heatHTML += '</div>';
+  document.getElementById('heatmap-container').innerHTML = heatHTML;
+
+  // Complexity vs Benefit matrix
+  const ctx1 = document.getElementById('chart-matrix').getContext('2d');
+  if(charts.matrix) charts.matrix.destroy();
+  const matColors = {Corporate:'#6366F1',Empresas:'#F59E0B','Gerência de Parcerias':'#EC4899','Novos Mercados':'#14B8A6',Produto:'#3B82F6'};
+  charts.matrix = new Chart(ctx1, {
+    type:'bubble',
+    data:{
+      datasets:supexes.map(s=>({
+        label:s,
+        data:DATA.filter(d=>d.supex===s).map(d=>({x:d.complex,y:d.beneficio,r:6})),
+        backgroundColor:matColors[s]+'99',borderColor:matColors[s],borderWidth:1.5
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8B92A5',boxWidth:12,padding:12,font:{size:10}}}},scales:{
+      x:{title:{display:true,text:'Complexidade →',color:'#565E73',font:{size:11}},min:.5,max:3.5,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',stepSize:1}},
+      y:{title:{display:true,text:'Benefício →',color:'#565E73',font:{size:11}},min:.5,max:3.5,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',stepSize:1}}
+    }}
+  });
+
+  // Funnel by stage
+  const stages = ['L1','L2','L3','L4'];
+  const stageCounts = stages.map(s=>DATA.filter(d=>d.estagio===s).length);
+  const stageColors = ['#3B82F6','#F97316','#EC4899','#14B8A6'];
+  const ctx2 = document.getElementById('chart-funnel').getContext('2d');
+  if(charts.funnel) charts.funnel.destroy();
+  charts.funnel = new Chart(ctx2, {
+    type:'bar',
+    data:{
+      labels:stages,
+      datasets:[{data:stageCounts,backgroundColor:stageColors,borderRadius:8,barPercentage:.5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y} iniciativas`}}},scales:{
+      x:{grid:{display:false},ticks:{color:'#8B92A5',font:{size:13,weight:600}}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#565E73',stepSize:1},title:{display:true,text:'Qtd. Iniciativas',color:'#565E73',font:{size:11}}}
+    }}
+  });
+}
+
+// Init
+renderL2();
+renderL3();
+</script>
+</body>
+</html>
